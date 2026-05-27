@@ -1,32 +1,156 @@
+# simulation.py
+
 import numpy as np
 
 
-def simulate_population(sample, size: int = 10_000) -> np.ndarray:
-    """產生用於視覺化的母體樣本。"""
+def simulate_population(
+    sample,
+    size: int = 10_000
+) -> np.ndarray:
+    """
+    產生母體資料。
+
+    用途：
+    -----
+    用來畫出：
+    - 母體分布圖
+    - 原始資料 histogram
+
+    參數：
+    -----
+    sample:
+        抽樣函式
+
+    size:
+        母體大小
+    """
+
     return sample(size)
 
 
-def simulate_wlln(sample, true_mean: float, n: int):
-    """模擬弱大數法則：樣本平均收斂與絕對誤差。"""
+def simulate_wlln(
+    sample,
+    true_mean: float,
+    n: int
+):
+    """
+    模擬弱大數法則 Weak Law of Large Numbers。
+
+    核心概念：
+    --------
+    當樣本數 n 越來越大時：
+
+        X̄_n → μ
+
+    樣本平均會逐漸接近母體平均。
+
+    回傳：
+    -----
+    sample_mean:
+        每一步的樣本平均
+
+    error:
+        與真實平均數的誤差
+    """
+
+    # 抽 n 筆資料
     x = sample(n)
-    sample_mean = np.cumsum(x) / np.arange(1, n + 1)
+
+    # np.cumsum:
+    # 累積加總
+
+    # np.arange(1, n+1):
+    # [1,2,3,...,n]
+
+    # 因此：
+    # cumulative sum / 資料數量
+    # 就會得到每一步的樣本平均
+    sample_mean = (
+        np.cumsum(x)
+        / np.arange(1, n + 1)
+    )
+
+    # 計算絕對誤差
     error = np.abs(sample_mean - true_mean)
+
     return sample_mean, error
 
 
-def simulate_clt(sample, true_mean: float, true_var: float, n: int, repeat: int):
-    """模擬中央極限定理：重複抽樣得到 Xbar 與標準化後的 Z。"""
+def simulate_clt(
+    sample,
+    true_mean: float,
+    true_var: float,
+    n: int,
+    repeat: int
+):
+    """
+    模擬中央極限定理 CLT。
+
+    CLT:
+    ----
+    當 n 足夠大：
+
+        (X̄ - μ) / (σ / sqrt(n))
+
+    會近似：
+
+        N(0,1)
+
+    這裡會：
+    --------
+    1. 重複抽樣
+    2. 計算每次的 X̄
+    3. 做標準化得到 Z
+
+    回傳：
+    -----
+    means:
+        每次抽樣得到的樣本平均
+
+    z_values:
+        標準化後的值
+    """
+
+    # 母體標準差 σ
     true_std = np.sqrt(true_var)
 
+    # 重複 repeat 次抽樣
     means = np.array([
+
+        # 每次抽 n 個樣本後取平均
         sample(n).mean()
+
         for _ in range(repeat)
     ])
 
-    z_values = (means - true_mean) / (true_std / np.sqrt(n))
+    # CLT 標準化公式
+    z_values = (
+        (means - true_mean)
+        / (true_std / np.sqrt(n))
+    )
+
     return means, z_values
 
 
-def standard_normal_pdf(x: np.ndarray) -> np.ndarray:
-    """標準常態分布密度函數。"""
-    return 1 / np.sqrt(2 * np.pi) * np.exp(-0.5 * x**2)
+def standard_normal_pdf(
+    x: np.ndarray
+) -> np.ndarray:
+    """
+    標準常態分布密度函數。
+
+    數學公式：
+    --------
+
+              1
+    ------------------- exp(-x²/2)
+       sqrt(2π)
+
+    用途：
+    -----
+    在 CLT 圖上疊加理論 N(0,1) 曲線。
+    """
+
+    return (
+        1 / np.sqrt(2 * np.pi)
+        * np.exp(-0.5 * x**2)
+    )
