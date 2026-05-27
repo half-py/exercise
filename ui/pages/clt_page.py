@@ -1,8 +1,12 @@
 import streamlit as st
 
-from core.simulation import simulate_clt, simulate_population
-from ui.plots import plot_population, plot_sample_means, plot_standardized_z
 
+from ui.plots import plot_population, plot_sample_means, plot_standardized_z
+from core.simulation import (
+    simulate_clt,
+    simulate_population,
+    ks_test_standard_normal,
+)
 
 def render_clt_page(state) -> None:
     st.header("3. 中央極限定理 CLT")
@@ -35,10 +39,11 @@ def render_clt_page(state) -> None:
         repeat=repeat,
     )
 
-    tab1, tab2, tab3 = st.tabs([
+    tab1, tab2, tab3, tab4 = st.tabs([
         "步驟 1：母體分布",
         "步驟 2：樣本平均 X̄",
         "步驟 3：標準化 Z",
+        "步驟 4：KS 檢定",
     ])
 
     with tab1:
@@ -85,6 +90,72 @@ $$
 $$
 Z \xrightarrow{d} N(0,1)
 $$
+
+"""
+        )
+
+    with tab4:
+        st.subheader("KS 檢定：Z 是否接近標準常態分布？")
+
+        ks_stat, p_value = ks_test_standard_normal(z_values)
+
+        col1, col2 = st.columns(2)
+
+        col1.metric("KS Statistic", f"{ks_stat:.4f}")
+        col2.metric("p-value", f"{p_value:.4f}")
+
+        st.markdown(
+            r"""
+### 檢定假設
+
+$$
+H_0: Z \sim N(0,1)
+$$
+
+$$
+H_1: Z \not\sim N(0,1)
+$$
+
+其中：
+
+$$
+Z =
+\frac{\bar X - \mu}{\sigma / \sqrt n}
+$$
+
+### 如何解讀？
+
+- KS Statistic 越小，代表 \(Z\) 的分布越接近 \(N(0,1)\)
+- p-value 越大，代表越沒有證據拒絕 \(H_0\)
+- 如果 p-value 很小，代表目前的 \(Z\) 和標準常態仍有明顯差異
+
+
+### KS Statistic 計算公式
+
+KS 檢定統計量定義為：
+
+$$
+D_n =
+\sup_x
+\left|
+F_n(x) - F_0(x)
+\right|
+$$
+
+其中：
+
+- $F_n(x)$：樣本 $Z_1,\dots,Z_n$ 的經驗分布函數 ECDF
+- $F_0(x)$：理論標準常態分布 $N(0,1)$ 的累積分布函數 CDF
+- $\sup_x$：在所有 $x$ 上取最大差距
+
+### 直觀意思
+
+> KS Statistic 就是在找「樣本分布」和「理論常態分布」之間最大的垂直距離。
+
+所以：
+
+- $D_n$ 越小，代表越接近 $N(0,1)$
+- $D_n$ 越大，代表差異越明顯
 
 """
         )

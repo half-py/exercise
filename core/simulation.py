@@ -1,7 +1,18 @@
 # simulation.py
 
 import numpy as np
+from scipy.stats import kstest
 
+
+def ks_test_standard_normal(z_values):
+    """
+    對標準化後的 Z 做 KS 檢定。
+
+    H0：Z 來自標準常態分布 N(0,1)
+    """
+    ks_stat, p_value = kstest(z_values, "norm")
+
+    return ks_stat, p_value
 
 def simulate_population(
     sample,
