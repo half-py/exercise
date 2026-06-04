@@ -1,6 +1,6 @@
 import numpy as np
 
-from core.simulation import standard_normal_pdf
+from core.simulation import standard_normal_pdf, standard_normal_cdf
 from ui.plot_style import create_figure, style_ax
 
 
@@ -139,6 +139,75 @@ def plot_standardized_z(z_values):
     ax.set_title("標準化後：接近標準常態 N(0,1)", fontsize=16, pad=15)
     ax.set_xlabel("Z 值", fontsize=12)
     ax.set_ylabel("密度", fontsize=12)
+
+    style_ax(ax)
+    return fig
+
+
+
+def plot_ecdf_vs_standard_normal_cdf(z_values):
+    """
+    畫出經驗分布函數 ECDF 與理論標準常態 CDF。
+
+    這張圖對應 KS 檢定統計量：
+
+        D_n = sup_x |F_n(x) - F_0(x)|
+
+    其中最大垂直距離就是 KS Statistic。
+    """
+
+    fig, ax = create_figure()
+
+    # 由小到大排序，準備畫 ECDF
+    z_sorted = np.sort(z_values)
+
+    # ECDF：第 i 個排序後樣本，其累積比例為 i / n
+    ecdf = np.arange(1, len(z_sorted) + 1) / len(z_sorted)
+
+    # 理論標準常態 CDF
+    x = np.linspace(
+        min(-4, z_sorted.min()),
+        max(4, z_sorted.max()),
+        600,
+    )
+    theoretical_cdf = standard_normal_cdf(x)
+
+    ax.step(
+        z_sorted,
+        ecdf,
+        where="post",
+        linewidth=2.2,
+        color="#38BDF8",
+        label="經驗 CDF：$F_n(x)$",
+    )
+
+    ax.plot(
+        x,
+        theoretical_cdf,
+        linewidth=2.5,
+        color="#F472B6",
+        label="標準常態 CDF：$F_0(x)$",
+    )
+
+    # 找出樣本點上 ECDF 與理論 CDF 的最大差距位置
+    theoretical_at_sample = standard_normal_cdf(z_sorted)
+    diff = np.abs(ecdf - theoretical_at_sample)
+    max_index = np.argmax(diff)
+    x_star = z_sorted[max_index]
+
+    ax.vlines(
+        x_star,
+        theoretical_at_sample[max_index],
+        ecdf[max_index],
+        linewidth=2.8,
+        color="#FACC15",
+        label="最大垂直距離：KS Statistic",
+    )
+
+    ax.set_title("KS 檢定視覺化：經驗 CDF vs 理論 CDF", fontsize=16, pad=15)
+    ax.set_xlabel("Z 值", fontsize=12)
+    ax.set_ylabel("累積機率", fontsize=12)
+    ax.set_ylim(-0.02, 1.02)
 
     style_ax(ax)
     return fig

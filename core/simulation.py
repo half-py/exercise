@@ -165,3 +165,21 @@ def standard_normal_pdf(
         1 / np.sqrt(2 * np.pi)
         * np.exp(-0.5 * x**2)
     )
+
+
+def standard_normal_cdf(
+    x: np.ndarray
+) -> np.ndarray:
+    """
+    標準常態分布累積分布函數 CDF。
+
+    用途：
+    -----
+    在 KS 檢定圖中畫出理論分布：
+
+        F_0(x) = P(Z <= x), Z ~ N(0,1)
+    """
+
+    from scipy.stats import norm
+
+    return norm.cdf(x)

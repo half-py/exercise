@@ -1,7 +1,12 @@
 import streamlit as st
 
 
-from ui.plots import plot_population, plot_sample_means, plot_standardized_z
+from ui.plots import (
+    plot_population,
+    plot_sample_means,
+    plot_standardized_z,
+    plot_ecdf_vs_standard_normal_cdf,
+)
 from core.simulation import (
     simulate_clt,
     simulate_population,
@@ -103,6 +108,9 @@ $$
 
         col1.metric("KS Statistic", f"{ks_stat:.4f}")
         col2.metric("p-value", f"{p_value:.4f}")
+
+        fig = plot_ecdf_vs_standard_normal_cdf(z_values)
+        st.pyplot(fig, use_container_width=True)
 
         st.markdown(
             r"""
